@@ -22,12 +22,12 @@ jobs:
       matrix:
         tag:
           - azure-pipelines-azureagent
-          - azure-pipelines-jupyterhub
           - azure-pipelines-rocky8
+          - azure-pipelines-rocky9
       fail-fast: false
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Fix image date tag
         run: |
@@ -51,16 +51,8 @@ jobs:
           echo "Building release $release"
           echo "RELEASE=${release:1}" >> $GITHUB_ENV
 
-      - name: Fetch vsc-config
-        if: matrix.tag == 'azure-pipelines-jupyterhub'
-        uses: actions/checkout@v4
-        with:
-          repository: vub-hpc/vsc-config
-          token: ${{ secrets.GH_PAT_VSC_CONFIG }}
-          path: azure-pipelines-jupyterhub/vsc-config
-
       - name: Build Image
-        uses: redhat-actions/buildah-build@v2
+        uses: redhat-actions/buildah-build@v3
         id: build-image
         with:
           tags: latest ${{ github.sha }} ${{ env.IMAGE_TAG }} ${{env.RELEASE}}
@@ -79,7 +71,7 @@ jobs:
       - name: Publish image on ghcr.io
         id: push-to-ghcr
         if: env.PUBLISH_IMAGES
-        uses: redhat-actions/push-to-registry@v2
+        uses: redhat-actions/push-to-registry@v3
         with:
           image: ${{ steps.build-image.outputs.image }}
           tags: ${{ steps.build-image.outputs.tags }}
