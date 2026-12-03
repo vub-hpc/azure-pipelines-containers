@@ -1,5 +1,6 @@
 name: Build and publish container images
 on:
+  workflow_dispatch:
   schedule:
    # rebuild image every Monday morning
    - cron: '43 3 * * 1'
