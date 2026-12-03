@@ -5,9 +5,6 @@ on:
       upstream_version:
         type: string
         description: Which version should be build?
-  schedule:
-   # rebuild image every Monday morning
-   - cron: '43 3 * * 1'
   push:
     paths:
       - 'ondemand/**'
@@ -50,7 +47,7 @@ jobs:
           echo "RELEASE=${release}" >> $GITHUB_ENV
 
       - name: Check out the repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: 'OSC/ondemand'
           ref: '${{ env.RELEASE }}'
@@ -60,7 +57,7 @@ jobs:
         run: wget -O ondemand/Dockerfile 'https://raw.githubusercontent.com/OSC/ondemand/2456c97e81805f1134923a712e8cc4603b77e674/Dockerfile'
 
       - name: Build Image
-        uses: redhat-actions/buildah-build@v2
+        uses: redhat-actions/buildah-build@v3
         id: build-image
         with:
           tags: latest ${{ env.IMAGE_TAG }} ${{ env.RELEASE }}
@@ -76,7 +73,7 @@ jobs:
       - name: Publish image on ghcr.io
         id: push-to-ghcr
         if: env.PUBLISH_IMAGES
-        uses: redhat-actions/push-to-registry@v2
+        uses: redhat-actions/push-to-registry@v3
         with:
           image: ${{ steps.build-image.outputs.image }}
           tags: ${{ steps.build-image.outputs.tags }}
