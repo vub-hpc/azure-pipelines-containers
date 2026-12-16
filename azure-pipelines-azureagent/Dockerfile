@@ -13,7 +13,8 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommend
     libicu74 \
     lsb-release \
     software-properties-common \
-    python3-pip
+    python3-pip \
+    python3-venv
 
 # Can be 'linux-x64', 'linux-arm64', 'linux-arm', 'rhel.6-x64'.
 ARG az_ag_release
